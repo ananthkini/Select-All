@@ -17,9 +17,10 @@ class ResultActivity : Activity() {
         val total = session.questions.size
         val correct = session.correctCount
         val pct = correct * 100 / total
-        val passed = pct >= QuizSession.PASS_PERCENT
-        // AWS reports a scaled score from 100–1000; this is an approximation for motivation only.
-        val scaled = 100 + (900 * correct) / total
+        val topic = session.topic
+        val passed = pct >= topic.passPercent
+        // Real exams report a scaled score; this linear conversion is only an approximation.
+        val scaled = topic.scaledScore
 
         val root = vertical(this)
         val head = header("Results", session.title)
@@ -44,15 +45,19 @@ class ResultActivity : Activity() {
         scoreCard.addView(text("$pct%", 48f, if (passed) Palette.GREEN else Palette.RED, true))
         scoreCard.addView(text(if (passed) "PASS" else "FAIL — keep practising!", 18f,
             if (passed) Palette.GREEN else Palette.RED, true))
-        scoreCard.addView(text("$correct of $total correct · approx. scaled score $scaled / 1000",
+        val detail = "$correct of $total correct" +
+            (scaled?.let { " · approx. scaled score ${it.of(correct, total)} / ${it.max}" } ?: "")
+        scoreCard.addView(text(detail,
             14f, Palette.MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) })
-        scoreCard.addView(text("Passing score: 700 / 1000 (≈${QuizSession.PASS_PERCENT}%)", 13f, Palette.MUTED))
+        val passLine = scaled?.let { "Passing score: ${it.pass} / ${it.max} (practice pass mark ${topic.passPercent}%)" }
+            ?: "Pass mark: ${topic.passPercent}%"
+        scoreCard.addView(text(passLine, 13f, Palette.MUTED))
         body.addView(scoreCard, matchWrap())
 
         // Domain breakdown
         body.addView(text("Score by domain", 17f, Palette.TEXT, true), matchWrap().margins(this, t = 20, b = 4))
-        Domain.values().forEach { d ->
-            val idx = session.questions.indices.filter { session.questions[it].domain == d }
+        topic.domains.forEach { d ->
+            val idx = session.questions.indices.filter { session.questions[it].domain === d }
             if (idx.isEmpty()) return@forEach
             val c = idx.count { session.isCorrect(it) }
             val p = c * 100 / idx.size
@@ -67,7 +72,7 @@ class ResultActivity : Activity() {
             box.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = 100; progress = p
                 progressTintList = android.content.res.ColorStateList.valueOf(
-                    if (p >= QuizSession.PASS_PERCENT) Palette.GREEN else Palette.RED)
+                    if (p >= topic.passPercent) Palette.GREEN else Palette.RED)
             }, matchWrap().margins(this, t = 6))
             body.addView(box, matchWrap().margins(this, t = 8))
         }
@@ -115,9 +120,7 @@ class ResultActivity : Activity() {
     }
 
     private fun retake(old: QuizSession) {
-        val sets = QuestionBank.sets(this)
-        QuizSession.active = if (old.setId == QuizSession.MOCK_ID) QuizSession.mock(sets)
-        else QuizSession.forSet(sets.first { it.id == old.setId })
+        QuizSession.active = QuizSession.retake(old)
         startActivity(Intent(this, QuizActivity::class.java))
         finish()
     }

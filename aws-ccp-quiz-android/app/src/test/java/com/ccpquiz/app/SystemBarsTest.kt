@@ -40,13 +40,13 @@ class SystemBarsTest {
 
     @Test
     fun quizNextButtonClearsNavigationBar() {
-        QuizSession.active = QuizSession.forSet(QuestionBank.sets(RuntimeEnvironment.getApplication())[0])
+        QuizSession.active = QuestionBank.topics(RuntimeEnvironment.getApplication())[0].let { QuizSession.forSet(it, it.sets[0]) }
         check(Robolectric.buildActivity(QuizActivity::class.java).setup().get())
     }
 
     @Test
     fun resultButtonsClearNavigationBar() {
-        QuizSession.active = QuizSession.forSet(QuestionBank.sets(RuntimeEnvironment.getApplication())[0])
+        QuizSession.active = QuestionBank.topics(RuntimeEnvironment.getApplication())[0].let { QuizSession.forSet(it, it.sets[0]) }
         check(Robolectric.buildActivity(ResultActivity::class.java).setup().get())
     }
 

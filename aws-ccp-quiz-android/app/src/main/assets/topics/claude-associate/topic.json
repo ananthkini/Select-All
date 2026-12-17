@@ -1,0 +1,19 @@
+{
+  "order": 2,
+  "title": "Claude Certified Associate – Foundations",
+  "short": "CCA",
+  "exam": "CCAO-F",
+  "description": "Using Claude as a productivity tool: prompting, output evaluation, capabilities, workflows, Projects and responsible use.",
+  "accent": "#D97757",
+  "passPercent": 72,
+  "mockSize": 60,
+  "scaledScore": {"min": 100, "max": 1000, "pass": 720},
+  "domains": [
+    {"code": "P", "title": "Task Definition and Prompting", "weight": 15},
+    {"code": "E", "title": "Output Evaluation and Quality Control", "weight": 20},
+    {"code": "M", "title": "Capability, Model, and Context Selection", "weight": 15},
+    {"code": "W", "title": "Workflow Design and Integration", "weight": 18},
+    {"code": "K", "title": "Configuration and Knowledge Management", "weight": 15},
+    {"code": "G", "title": "Responsible Use, Data Protection, and Governance", "weight": 17}
+  ]
+}

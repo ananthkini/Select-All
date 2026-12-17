@@ -1,0 +1,21 @@
+{
+  "order": 3,
+  "title": "Claude Certified Developer – Foundations",
+  "short": "CCD",
+  "exam": "CCDV-F",
+  "description": "Building with Claude: Messages API, Agent SDK, Claude Code, evals, model selection, prompting, security, tools and MCP.",
+  "accent": "#C15F3C",
+  "passPercent": 72,
+  "mockSize": 60,
+  "scaledScore": {"min": 100, "max": 1000, "pass": 720},
+  "domains": [
+    {"code": "A", "title": "Agents and Workflows", "weight": 17},
+    {"code": "I", "title": "Applications and Integration", "weight": 20},
+    {"code": "C", "title": "Claude Code", "weight": 8},
+    {"code": "E", "title": "Eval, Testing, and Debugging", "weight": 10},
+    {"code": "M", "title": "Model Selection and Optimization", "weight": 12},
+    {"code": "P", "title": "Prompt and Context Engineering", "weight": 15},
+    {"code": "S", "title": "Security and Safety", "weight": 8},
+    {"code": "T", "title": "Tools and MCP", "weight": 10}
+  ]
+}

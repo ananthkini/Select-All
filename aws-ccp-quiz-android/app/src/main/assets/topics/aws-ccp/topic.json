@@ -1,0 +1,17 @@
+{
+  "order": 1,
+  "title": "AWS Certified Cloud Practitioner",
+  "short": "AWS",
+  "exam": "CLF-C02",
+  "description": "Cloud concepts, security, core AWS services, billing and support.",
+  "accent": "#FF9900",
+  "passPercent": 70,
+  "mockSize": 65,
+  "scaledScore": {"min": 100, "max": 1000, "pass": 700},
+  "domains": [
+    {"code": "C", "title": "Cloud Concepts", "weight": 24},
+    {"code": "S", "title": "Security & Compliance", "weight": 30},
+    {"code": "T", "title": "Cloud Technology & Services", "weight": 34},
+    {"code": "B", "title": "Billing, Pricing & Support", "weight": 12}
+  ]
+}

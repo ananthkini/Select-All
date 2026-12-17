@@ -41,24 +41,45 @@ class QuizFlowTest {
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    private val app get() = RuntimeEnvironment.getApplication()
+    private val aws get() = QuestionBank.topic(app, "aws-ccp")!!
+
     @Test
-    fun questionBankLoadsFourSetsOfAtLeastFifty() {
-        val sets = QuestionBank.sets(RuntimeEnvironment.getApplication())
-        assertEquals(4, sets.size)
-        sets.forEach { assertTrue(it.questions.size >= 50) }
-        val mock = QuizSession.mock(sets)
-        assertEquals(QuizSession.MOCK_SIZE, mock.questions.size)
-        assertEquals(QuizSession.MOCK_SIZE, mock.questions.toSet().size)
+    fun everyTopicLoadsWithPapersAndAWorkingMock() {
+        val topics = QuestionBank.topics(app)
+        assertTrue("expected several topics", topics.size >= 2)
+        topics.forEach { t ->
+            assertTrue("${t.id} has papers", t.sets.isNotEmpty())
+            t.sets.forEach { assertTrue("${t.id} set ${it.id}", it.questions.size >= 50) }
+            assertEquals(100, t.domains.sumOf { it.weight })
+            t.sets.flatMap { it.questions }.forEach { q -> assertTrue(q.domain in t.domains) }
+            val mock = QuizSession.mock(t)
+            assertEquals(minOf(t.mockSize, t.questionCount), mock.questions.size)
+            assertEquals(mock.questions.size, mock.questions.toSet().size)
+        }
+    }
+
+    @Test
+    fun legacyAwsScoresAreMigrated() {
+        app.getSharedPreferences("scores", android.content.Context.MODE_PRIVATE).edit()
+            .putInt("best_2", 81).putInt("attempts_2", 3).commit()
+        assertEquals(81, Scores.best(app, "aws-ccp", 2))
+        assertEquals(3, Scores.attempts(app, "aws-ccp", 2))
+        Scores.record(app, "aws-ccp", 2, 90)
+        assertEquals(90, Scores.best(app, "aws-ccp", 2))
     }
 
     @Test
     fun answeringHighlightsAndExplains() {
         val home = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         shot(home.window.decorView, "01_home")
+        val topicScreen = Robolectric.buildActivity(
+            TopicActivity::class.java,
+            android.content.Intent(app, TopicActivity::class.java).putExtra(TopicActivity.EXTRA_TOPIC, "aws-ccp")
+        ).setup().get()
+        shot(topicScreen.window.decorView, "01b_topic")
 
-        val app = RuntimeEnvironment.getApplication()
-        val set = QuestionBank.sets(app)[0]
-        val session = QuizSession.forSet(set)
+        val session = QuizSession.forSet(aws, aws.sets[0])
         QuizSession.active = session
         val quiz = Robolectric.buildActivity(QuizActivity::class.java).setup().get()
         val decor = quiz.window.decorView

@@ -102,7 +102,7 @@ class QuizActivity : Activity() {
 
     private fun finishQuiz() {
         val pct = session.correctCount * 100 / session.questions.size
-        Scores.record(this, session.setId, pct)
+        Scores.record(this, session.topic.id, session.setId, pct)
         startActivity(Intent(this, ResultActivity::class.java))
         finish()
     }

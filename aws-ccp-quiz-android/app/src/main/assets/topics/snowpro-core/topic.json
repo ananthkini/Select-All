@@ -1,0 +1,18 @@
+{
+  "order": 4,
+  "title": "Snowflake SnowPro Core",
+  "short": "SNOW",
+  "exam": "COF-C03",
+  "description": "Snowflake architecture, warehouses, performance, security and governance, data loading, and data sharing.",
+  "accent": "#29B5E8",
+  "passPercent": 75,
+  "mockSize": 100,
+  "scaledScore": {"min": 0, "max": 1000, "pass": 750},
+  "domains": [
+    {"code": "A", "title": "AI Data Cloud Features & Architecture", "weight": 31},
+    {"code": "P", "title": "Performance, Querying & Transformation", "weight": 21},
+    {"code": "G", "title": "Account Management & Data Governance", "weight": 20},
+    {"code": "L", "title": "Data Loading, Unloading & Connectivity", "weight": 18},
+    {"code": "C", "title": "Data Collaboration", "weight": 10}
+  ]
+}

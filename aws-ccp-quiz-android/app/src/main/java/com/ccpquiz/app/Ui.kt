@@ -141,3 +141,10 @@ fun android.app.Activity.fitSystemBars(root: View, top: View, bottom: View) {
     }
     root.requestApplyInsets()
 }
+
+/** A darker shade of a colour, for readable text in an accent colour on white. */
+fun Int.darker(factor: Float = 0.7f): Int = Color.rgb(
+    (Color.red(this) * factor).toInt(),
+    (Color.green(this) * factor).toInt(),
+    (Color.blue(this) * factor).toInt()
+)

@@ -16,6 +16,9 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".TopicActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+        <activity
             android:name=".QuizActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity
