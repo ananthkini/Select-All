@@ -74,6 +74,7 @@ class QuizActivity : Activity() {
         root.addView(nav, matchWrap())
 
         setContentView(root)
+        fitSystemBars(root, head, nav)
         render()
     }
 

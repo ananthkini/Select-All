@@ -14,11 +14,13 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val root = vertical(this)
-        root.addView(header("AWS Cloud Practitioner", "CLF-C02 practice question papers"), matchWrap())
+        val head = header("AWS Cloud Practitioner", "CLF-C02 practice question papers")
+        root.addView(head, matchWrap())
         list = vertical(this).apply { setPadding(dp(16), dp(12), dp(16), dp(24)) }
-        root.addView(ScrollView(this).apply { addView(list) },
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        val scroll = ScrollView(this).apply { addView(list); clipToPadding = false }
+        root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
+        fitSystemBars(root, head, scroll)
     }
 
     override fun onResume() {

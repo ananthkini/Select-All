@@ -22,7 +22,8 @@ class ResultActivity : Activity() {
         val scaled = 100 + (900 * correct) / total
 
         val root = vertical(this)
-        root.addView(header("Results", session.title), matchWrap())
+        val head = header("Results", session.title)
+        root.addView(head, matchWrap())
         val body = vertical(this).apply { setPadding(dp(16), dp(16), dp(16), dp(24)) }
         root.addView(ScrollView(this).apply { addView(body) },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -104,6 +105,7 @@ class ResultActivity : Activity() {
             weighted().margins(this, l = 4))
         root.addView(nav, matchWrap())
         setContentView(root)
+        fitSystemBars(root, head, nav)
     }
 
     private fun openReview(start: Int) {

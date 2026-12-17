@@ -101,3 +101,43 @@ fun Context.header(title: String, subtitle: String? = null): View = vertical(thi
         setPadding(0, dp(4), 0, 0)
     })
 }
+
+/**
+ * Keeps content clear of the status bar, navigation bar and display cutouts.
+ *
+ * Apps targeting Android 15+ are drawn edge-to-edge, so without this the bottom
+ * buttons end up underneath the navigation bar. On Android 11+ we opt in to
+ * edge-to-edge explicitly so behaviour is the same on every version that reports
+ * insets this way; older versions already lay content out between the bars.
+ *
+ * [top] grows by the status bar height (so its background fills behind it) and
+ * [bottom] grows by the navigation bar height. Their original padding is kept.
+ */
+fun android.app.Activity.fitSystemBars(root: View, top: View, bottom: View) {
+    if (android.os.Build.VERSION.SDK_INT < 30) return
+    window.setDecorFitsSystemWindows(false)
+    @Suppress("DEPRECATION")
+    window.navigationBarColor = Color.TRANSPARENT
+    window.insetsController?.setSystemBarsAppearance(
+        0, android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+    )
+
+    val topPad = intArrayOf(top.paddingLeft, top.paddingTop, top.paddingRight, top.paddingBottom)
+    val bottomPad = intArrayOf(bottom.paddingLeft, bottom.paddingTop, bottom.paddingRight, bottom.paddingBottom)
+    root.setOnApplyWindowInsetsListener { _, insets ->
+        val bars = insets.getInsets(
+            android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout()
+        )
+        top.setPadding(topPad[0] + bars.left, topPad[1] + bars.top, topPad[2] + bars.right, topPad[3])
+        bottom.setPadding(bottomPad[0] + bars.left, bottomPad[1], bottomPad[2] + bars.right, bottomPad[3] + bars.bottom)
+        // Anything between the two (e.g. the scrolling body) only needs side insets.
+        (root as? android.view.ViewGroup)?.let { g ->
+            for (i in 0 until g.childCount) {
+                val c = g.getChildAt(i)
+                if (c !== top && c !== bottom) c.setPadding(bars.left, c.paddingTop, bars.right, c.paddingBottom)
+            }
+        }
+        insets
+    }
+    root.requestApplyInsets()
+}
